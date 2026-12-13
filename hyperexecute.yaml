@@ -1,0 +1,58 @@
+version: 0.1
+runson: win
+
+# Links jobs (and project-level secrets) to this HyperExecute project.
+project:
+  name: 'playwright-java-assignment'
+
+globalTimeout: 90
+testSuiteTimeout: 90
+testSuiteStep: 90
+
+runtime:
+  language: java
+  version: 17
+
+# Matrix mode: one task per browser/OS combination, executed in parallel.
+concurrency: 2
+matrix:
+  suite:
+    - suites/testng-chrome-win10.xml
+    - suites/testng-edge-win11.xml
+
+# Secret Management: create LT_USERNAME and LT_ACCESS_KEY under
+# HyperExecute > Secrets in the dashboard; values are never stored in this repo.
+# Environment variables: injected into every task and read by BaseTest.
+env:
+  LT_USERNAME: ${{ .secrets.LT_USERNAME }}
+  LT_ACCESS_KEY: ${{ .secrets.LT_ACCESS_KEY }}
+  BUILD_NAME: Playwright 102 Java TestNG - HyperExecute
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+# Dependency caching: the local Maven repo is reused across jobs until pom.xml changes.
+cacheKey: '{{ checksum "pom.xml" }}'
+cacheDirectories:
+  - .m2
+
+# Pre steps: resolve and compile everything once, without running tests.
+pre:
+  - mvn -B -Dmaven.repo.local=./.m2 -DskipTests clean test-compile
+
+testSuites:
+  - mvn -B `-Dmaven.repo.local=./.m2 `-Dsurefire.suiteXmlFiles=$suite test
+
+# Post steps (optional): list what was produced for the artifact stage.
+post:
+  - dir target\surefire-reports
+
+# Artifacts Management: collect reports from all tasks into one downloadable bundle.
+mergeArtifacts: true
+uploadArtefacts:
+  - name: Surefire Reports
+    path:
+      - target/surefire-reports/**
+  - name: TestNG Reports
+    path:
+      - test-output/**
+
+jobLabel: [playwright-java, testng, matrix, chrome-win10, edge-win11]

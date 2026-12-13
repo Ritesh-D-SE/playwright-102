@@ -1,0 +1,27 @@
+# Maven build output
+/target/
+
+# TestNG reports
+/test-output/
+
+# HyperExecute CLI, local dependency cache, downloaded artifacts and logs
+/hyperexecute
+/hyperexecute.exe
+/.m2/
+/artifacts/
+/hyperexecute*.log
+
+# Local environment and credentials
+.env
+*.env
+
+# IDE metadata
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Operating system files
+.DS_Store
+Thumbs.db
